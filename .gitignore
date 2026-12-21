@@ -1,0 +1,14 @@
+node_modules/
+.npmtool/
+frontend/dist/
+data/private/
+.env
+*.log
+release/
+tests/home.png
+WordFlowAI-study-*.zip*
+.env.*
+data/audio/
+docs/trace.txt
+*.pem
+*.key
