@@ -2,7 +2,7 @@ name: Windows build and release
 on:
   push:
     branches: [main]
-    paths: ['VERSION']
+    paths: ['VERSION', '.github/workflows/windows.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,10 +10,19 @@ jobs:
   build:
     runs-on: windows-2025
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
+      - name: Download and verify main snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $repo = "repos/$env:GITHUB_REPOSITORY"
+          if ((gh api "$repo/commits/main" --jq .sha) -ne $env:GITHUB_SHA) { throw "Branch changed" }
+          curl.exe -fLsS --retry 3 "https://api.github.com/$repo/tarball/main" -o "$env:RUNNER_TEMP/source.tar.gz"
+          if ($LASTEXITCODE) { throw "Download failed" }
+          tar -xzf "$env:RUNNER_TEMP/source.tar.gz" --strip-components=1
+          if ($LASTEXITCODE) { throw "Extraction failed" }
+          if ((gh api "$repo/commits/main" --jq .sha) -ne $env:GITHUB_SHA) { throw "Branch changed" }
+      - uses: actions/setup-node@v6
         with:
           node-version: 24.22.3
           cache: npm
@@ -39,7 +48,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows-portable
-          path: WordFlowAI-v*.zip*
+          path: |
+            WordFlowAI-v*.zip*
+            VERSION
+            RELEASE.md
           if-no-files-found: error
   release:
     if: github.ref == 'refs/heads/main'
@@ -48,9 +60,6 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: windows-portable
@@ -61,4 +70,6 @@ jobs:
           version=$(tr -d '\r\n' < VERSION)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           sha256sum -c WordFlowAI-v*.zip.sha256
-          gh release create "v$version" WordFlowAI-v*.zip WordFlowAI-v*.zip.sha256 --target "$GITHUB_SHA" --title "WordFlow AI v$version · Windows x64" --notes-file RELEASE.md
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+          gh release create "v$version" WordFlowAI-v*.zip WordFlowAI-v*.zip.sha256 --repo "$GITHUB_REPOSITORY" --target main --title "WordFlow AI v$version · Windows x64" --notes-file RELEASE.md
+
