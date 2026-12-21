@@ -1,0 +1,13 @@
+{
+  "url": "https://registry.npmjs.org/ecdict/-/ecdict-0.0.4.tgz",
+  "sha256": "2ac11461f52d947aa3809e848533473c3ff538ac36bb97c12077179cae91e321",
+  "tagged": 3677,
+  "included": 3674,
+  "skip": [
+    "cance",
+    "F",
+    "no."
+  ],
+  "missingIPA": 33,
+  "basic": 1554
+}

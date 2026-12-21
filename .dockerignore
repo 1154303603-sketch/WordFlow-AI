@@ -1,0 +1,6 @@
+*
+!backend
+!frontend
+!package*.json
+!tsconfig.json
+frontend/dist

@@ -1,0 +1,16 @@
+services:
+  wordflow:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4173:4173"
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN}
+      DATABASE_URL: ${DATABASE_URL:-}
+      TTS_URL: ${TTS_URL:-}
+      SCORE_URL: ${SCORE_URL:-}
+    volumes:
+      - private:/app/data/private
+      - ./data/audio:/app/data/audio:ro
+volumes:
+  private:
