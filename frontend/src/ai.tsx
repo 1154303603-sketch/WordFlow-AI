@@ -168,6 +168,8 @@ export function AI({ initial, words, change, summary, current }) {
         <p>
           生成时将输入发送至所选服务。在线模型需要联网，本地模型需要本机服务运行。
         </p>
+        <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}
+          onChange={() => { result({}); say(""); }}>
         <div className="grid">
           <Field
             label="学习任务"
@@ -209,10 +211,11 @@ export function AI({ initial, words, change, summary, current }) {
           value={input}
           onChange={(e) => write(e.target.value)}
         />
+        </fieldset>
         <footer>
           <button
             disabled={busy || !current.length}
-            onClick={() => write(current.map((w) => w.word).join(", "))}
+            onClick={() => { result({}); say(""); write(current.map((w) => w.word).join(", ")); }}
           >
             使用当前早读词汇
           </button>

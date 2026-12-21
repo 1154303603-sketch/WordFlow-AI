@@ -69,6 +69,13 @@ test("provider encryption and constrained output", async () => {
     };
     let req = { provider: "mock", task: "语法讲解", input: "example" };
     assert.deepEqual(await generate(req), body);
+    req.input = JSON.stringify({内容:"affect 和 effect",年级:"高三"});
+    req.task = "单词辨析";
+    body = {例句:["Rain affects traffic.", "The effect was clear."], 待核验:null};
+    assert.equal((await generate(req)).例句, body.例句.join("\n"));
+    req.task = "句子分析";
+    body = {主语:"Rain",谓语:"affects",宾语:"traffic"};
+    assert.deepEqual(await generate(req), body);
     body = {};
     await assert.rejects(generate(req));
   } finally {

@@ -27,6 +27,22 @@ try {
   await p.goto("http://127.0.0.1:" + server.address().port + "/");
   await button("开始早读").waitFor();
   await p.screenshot({ path: "tests/home.png" });
+  await p.route("**/api/providers", route => route.fulfill({json:[{name:"mock"}]}));
+  await p.route("**/api/generate", route => {
+    const request = route.request().postDataJSON();
+    const content = JSON.parse(request.input);
+    return route.fulfill({json:{例句:[request.task,content.内容,content.年级].join(" / ")}});
+  });
+  await tap("AI 学习");
+  await p.getByPlaceholder("目标单词、完整句子或学习要求").fill("affect 和 effect");
+  await p.getByLabel("学习任务").selectOption("单词辨析");
+  await p.getByLabel("难度").selectOption("高三");
+  await tap("生成单词辨析");
+  await p.locator("pre").first().waitFor();
+  assert.equal(await p.locator("pre").first().innerText(),"单词辨析 / affect 和 effect / 高三");
+  await p.unroute("**/api/providers");
+  await p.unroute("**/api/generate");
+  await tap("首页");
   await tap("教材单元");
   await p.getByLabel("册别").selectOption("必修一");
   await p.getByLabel("单元").selectOption({ index: 1 });

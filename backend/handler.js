@@ -2,7 +2,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import { put, get, sql } from "./db.js";
-import { providers, generate } from "./ai.js";
+import { providers, generate, LearningError } from "./ai.js";
 const port = Number(process.env.PORT || 4173),
   host = process.env.HOST || "127.0.0.1";
 const media = {
@@ -91,7 +91,14 @@ export async function handle(req, res) {
         let a = await providers(b.config);
         return json(admin ? a : a.map(({ name, model }) => ({ name, model })));
       }
-      if (path === "/api/generate") return json(await generate(b));
+      if (path === "/api/generate") {
+        try { return json(await generate(b)); }
+        catch (e) {
+          return json({ error: e instanceof LearningError ? e.message :
+            e.name === "TimeoutError" ? "生成超时，请缩短内容或增加模型超时秒数" :
+            "无法读取模型回复，请检查网络、服务地址和接口格式" }, 502);
+        }
+      }
       if (path === "/api/score") {
         if (!process.env.SCORE_URL)
           return json(

@@ -60,9 +60,20 @@ export const parts = [
   "从句",
   "非谓语",
 ];
+export class LearningError extends Error {}
+
+function readable(value) {
+  if (Array.isArray(value)) return value.map(readable).filter(Boolean).join("\n");
+  if (value && typeof value === "object")
+    return Object.entries(value).map(([k,v]) => k + "：" + readable(v)).join("\n");
+  return String(value ?? "").trim();
+}
+
 export async function generate({ provider, task, input }) {
   let p = await get("providers", provider);
-  if (!p || typeof input !== "string" || input.length > 16000) throw Error();
+  if (!p) throw new LearningError("请在设置中重新选择并保存模型");
+  if (typeof input !== "string" || !input.trim()) throw new LearningError("请填写学习内容");
+  if (input.length > 16000) throw new LearningError("内容和选项合计超过 16000 字符，请分段生成");
   let keys =
     task === "句子分析"
       ? parts
@@ -101,14 +112,26 @@ export async function generate({ provider, task, input }) {
     }),
     signal: AbortSignal.timeout(p.timeout * 1000),
   });
-  if (!r.ok) throw Error();
-  let data = JSON.parse(
-    (await r.json()).choices[0].message.content.replace(
-      /^```(?:json)?|```\s*$/g,
-      "",
-    ),
-  );
-  if (keys.some((k) => typeof data[k] !== "string" || !data[k].trim()))
-    throw Error();
-  return Object.fromEntries(keys.map((k) => [k, data[k]]));
+  if (!r.ok) throw new LearningError(
+    [401,403].includes(r.status) ? "模型授权失败，请检查密钥和访问权限" :
+    r.status === 429 ? "请求过于频繁或额度不足，请检查额度后重试" :
+    "模型服务请求失败（HTTP " + r.status + "），请检查模型名称和参数");
+  const choice = (await r.json()).choices?.[0];
+  if (choice?.finish_reason === "length")
+    throw new LearningError("回答被截断，请缩短输入或在设置中调高 Max Tokens");
+  const raw = choice?.message?.content;
+  if (typeof raw !== "string" || !raw.trim()) throw new LearningError("模型未返回文字，请调整内容或更换模型");
+  const text = raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi, "").trim();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    if (text && !/^[\[{]/.test(text)) return { 学习结果: text };
+    throw new LearningError("模型返回的格式不完整，请重新生成");
+  }
+  const output = Object.fromEntries(keys.map(k => [k, readable(data?.[k])]).filter(([,v]) => v));
+  if (Object.keys(output).length) return output;
+  const answer = readable(data);
+  if (answer) return { 学习结果: answer };
+  throw new LearningError("模型返回了空结果，请重新生成");
 }
