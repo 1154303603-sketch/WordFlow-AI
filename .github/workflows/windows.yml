@@ -38,8 +38,13 @@ jobs:
           Expand-Archive .npmtool/wv.zip .npmtool -Force
           Invoke-WebRequest https://raw.githubusercontent.com/nodejs/node/v24.22.3/LICENSE -OutFile .npmtool/node-license.txt
           ./desktop/windows.ps1
-          Copy-Item docs/词库说明.md release/WordFlowAI/词库说明.txt
+          $guide = @(Get-ChildItem docs -File -Filter '*.md' | Where-Object Name -NotIn @('PLAN.md','TESTS.md'))
+          if ($guide.Count -ne 1) { throw 'Expected one dictionary guide' }
+          Copy-Item -LiteralPath $guide[0].FullName -Destination release/WordFlowAI/词库说明.txt
           Copy-Item docs/TESTS.md release/WordFlowAI/测试报告.txt
+          foreach ($item in 'WordFlow AI.exe','node.exe','ui/index.html','WebView2Loader.dll','backend/schema.sql','bridge.js') {
+            if (!(Test-Path -LiteralPath "release/WordFlowAI/$item")) { throw "Missing $item" }
+          }
           $version = (Get-Content VERSION -Raw).Trim()
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
           $zip = "WordFlowAI-v$version-Windows-x64.zip"
