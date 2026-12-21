@@ -1,4 +1,4 @@
-import { book, standardBook } from "./catalog";
+import { book, standardBook, textbook, ipa } from "./catalog";
 import { useState } from "react";
 import {
   House,
@@ -126,10 +126,18 @@ export function Field({
     </label>
   );
 }
+export function WordLabel({ w, detail }) {
+  return (
+    <div className="word-label">
+      <button onClick={() => detail(w)}>{w.word}</button>
+      {w.phrase && <small>{w.phrase}</small>}
+    </div>
+  );
+}
 export function BankSwitch({ active, pick }) {
   return (
     <div className="banks" role="group" aria-label="选择词库">
-      {[standardBook, book].map((name, i) => (
+      {[standardBook, book, textbook].map((name, i) => (
         <button
           key={name}
           aria-pressed={active === name}
@@ -137,7 +145,7 @@ export function BankSwitch({ active, pick }) {
           onClick={() => pick(name)}
         >
           {i ? <GraduationCap /> : <BookOpen />}
-          {name}
+          {i === 2 ? "教材单元" : name}
         </button>
       ))}
     </div>
@@ -231,8 +239,8 @@ export function Home({
             </div>
             {words.slice(0, 5).map((w) => (
               <div className="word" key={w.id}>
-                <button onClick={() => detail(w)}>{w.word}</button>
-                <span>{w.us || w.phonetic}</span>
+                <WordLabel w={w} detail={detail} />
+                <span className="ipa">{ipa(w, plan.accent)}</span>
                 <div>
                   {w.pos} {w.cn}
                 </div>

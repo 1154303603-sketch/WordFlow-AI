@@ -12,3 +12,5 @@ data/audio/
 docs/trace.txt
 *.pem
 *.key
+
+tests/stage.png

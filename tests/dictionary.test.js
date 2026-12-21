@@ -5,6 +5,7 @@ import { seed, defaults, selectWords } from "../frontend/src/model.ts";
 import {
   catalog,
   banks,
+  materials,
   curriculum,
   book,
   standardBook,
@@ -59,7 +60,7 @@ test("upgrade, edits, deletion, old plans and local storage remain stable", () =
   const old = [...seed, { ...seed[0], id: "custom", word: "personal" }];
   let all = expand(old);
   assert.deepEqual(selectWords(all, defaults), old);
-  assert.equal(all.length, 6786);
+  assert.equal(all.length, 7212);
   const edited = { ...catalog[20], unit: "My unit", cn: "编辑过" };
   all = all
     .filter((w) => w.id !== catalog[1].id)
@@ -135,3 +136,19 @@ test("all mixed groups cover each word once with diverse initials", () => {
   });
   assert.equal(selectWords(banks, p)[0].word, "why");
 });
+
+test("phrases, examples, schwa and textbook groups", () => {
+  const all = expand(seed);
+  assert.equal(all.length, 7211);assert.equal(ipa(materials.find(w=>w.word==="teenager")),"/ˈtiːneɪdʒə/");
+  assert.equal(new Set(materials.map((x) => x.volume)).size, 7);
+  assert.equal(new Set(materials.map((x) => x.volume + x.unit)).size, 36);
+  assert.equal(new Set(all.map((x) => x.id)).size, all.length);
+  for (let w of all) {
+    assert(w.phrase?.toLowerCase().includes(w.word.toLowerCase()), w.word);
+    assert(w.example?.toLowerCase().includes(w.word.toLowerCase()), w.word);
+    assert(ipa(w) && !/[\\^әє]/.test(ipa(w)), w.word);
+  }
+  assert.equal(ipa(all.find((w) => w.word === "sunburnt")), "/ˈsʌnbɜːnt/");
+  assert.equal(ipa(all.find((w) => w.word === "about")), "/əˈbaʊt/");
+});
+

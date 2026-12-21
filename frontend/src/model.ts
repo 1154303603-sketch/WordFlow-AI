@@ -1,9 +1,9 @@
 export const columns =
-  "word cn pos uk us en example phrase syllables stress roots synonym antonym derived similar focus extra error category source scope audioUK audioUS book grade volume unit theme notes phonetic headword".split(
+  "word cn pos uk us en example phrase syllables stress roots synonym antonym derived similar focus extra error category source scope audioUK audioUS book grade volume unit theme notes phonetic headword credit".split(
     " ",
   );
 export const titles =
-  "英文 中文 词性 英式音标 美式音标 英文释义 例句 固定搭配 音节 重音 词根词缀 同义词 反义词 派生词 形近词 考点 熟词生义 易错点 分类 数据来源 统计口径 英音路径 美音路径 教材 年级 册别 单元 主题 笔记 通用音标 课标词头".split(
+  "英文 中文 词性 英式音标 美式音标 英文释义 例句 固定搭配 音节 重音 词根词缀 同义词 反义词 派生词 形近词 考点 熟词生义 易错点 分类 数据来源 统计口径 英音路径 美音路径 教材 年级 册别 单元 主题 笔记 通用音标 课标词头 例句来源".split(
     " ",
   );
 export const groups = ["book", "grade", "volume", "unit"];

@@ -1,3 +1,7 @@
+import context from "./context.json" with { type: "json" };
+import { correct, normalizeIPA } from "./pronunciation.ts";
+import { thematicWords, textbook } from "./textbooks.ts";
+export { textbook };
 import data from "./gk.json" with { type: "json" };
 import { seed, groups, key, type Word } from "./model.ts";
 import standard from "./standard.json" with { type: "json" };
@@ -188,11 +192,26 @@ function mixVolumes(rows: Word[], volumes: string[]): Word[] {
     });
   });
 }
-export const banks = [
+function enrich(w: Word): Word {
+  const [phrase, example, id] = context[w.word] || [];
+  return {
+    ...correct(w),
+    phrase: w.phrase || phrase,
+    example: w.example || example,
+    credit: w.example
+      ? w.credit
+      : id
+        ? "Tatoeba CC0 · https://tatoeba.org/en/sentences/show/" + id
+        : "WordFlow 教学例句",
+  };
+}
+export const banks: Word[] = [
   ...mixVolumes(curriculum, [levels[1], levels[2], levels[0]]),
   ...mixVolumes(catalog, ["基础词汇", "进阶词汇"]),
-];
-const byId = new Map(banks.map((w) => [w.id, w]));
+].map(enrich);
+export const materials: Word[] = thematicWords(banks);
+const builtins = [...banks, ...materials];
+const byId = new Map(builtins.map((w) => [w.id, w]));
 export function migratePlan(p) {
   return p.book === legacyBook ? { ...p, book } : p;
 }
@@ -223,9 +242,18 @@ export function expand(state) {
       );
     } else personal.push(w);
   }
-  for (const w of banks) {
+  for (const w of builtins) {
     const edited = edits.get(w.id);
-    if (edited) personal.push(edited);
+    if (edited)
+      personal.push({
+        ...edited,
+        phrase: edited.phrase || w.phrase,
+        example: edited.example || w.example,
+        phonetic:
+          !edited.phonetic || /[\\^є]/.test(edited.phonetic)
+            ? w.phonetic
+            : normalizeIPA(edited.phonetic),
+      });
     else if (!removed.has(w.id) && !existing.has(key(w))) personal.push(w);
   }
   return personal;
@@ -238,7 +266,7 @@ export function compact(words) {
         byId.get(w.id) !== w &&
         JSON.stringify(byId.get(w.id)) !== JSON.stringify(w),
     ),
-    removed: banks.filter((w) => !ids.has(w.id)).map((w) => w.id),
+    removed: builtins.filter((w) => !ids.has(w.id)).map((w) => w.id),
   };
 }
 export function matchRows(words, q, filters, wrong, errors) {
@@ -286,5 +314,5 @@ export function planFor(w, previous) {
   };
 }
 export function ipa(w, accent = "美式") {
-  return (accent === "英式" ? w.uk : w.us) || w.phonetic || "";
+  return normalizeIPA((accent === "英式" ? w.uk : w.us) || w.phonetic || "");
 }

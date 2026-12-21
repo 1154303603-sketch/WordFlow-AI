@@ -27,6 +27,15 @@ try {
   await p.goto("http://127.0.0.1:" + server.address().port + "/");
   await button("开始早读").waitFor();
   await p.screenshot({ path: "tests/home.png" });
+  await tap("教材单元");
+  await p.getByLabel("册别").selectOption("必修一");
+  await p.getByLabel("单元").selectOption({ index: 1 });
+  await p.getByRole("button", { name: /开始早读 ·/ }).tap();
+  await p.locator(".stage .example").waitFor();
+  assert.match(await p.locator(".stage .phrase").innerText(), /teenager/i);
+  await p.screenshot({ path: "tests/stage.png" });
+  await tap("退出");
+  await tap("首页");
   await tap("高考词汇");
   await button("why").waitFor();
   await tap("下一组");
@@ -67,6 +76,14 @@ try {
   await ctx.setOffline(true);
   await p.reload();
   await tap("词库");
+  await p.getByLabel("搜索英文、释义、搭配或笔记").fill("sunburnt");
+  await tap("sunburnt");
+  await p
+    .getByText(/通用音标.*sʌnbɜːnt/)
+    .first()
+    .waitFor();
+  await tap("关闭");
+  await tap("清空筛选");
   await tap("＋ 添加单词");
   await p.getByLabel("英文", { exact: true }).fill("journey");
   await p.getByLabel("中文", { exact: true }).fill("旅程");

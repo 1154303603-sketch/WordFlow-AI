@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { groups, modes, selectWords, sequence, unique, valid } from "./model";
 import { Field, Modal, drills, BankSwitch } from "./ui";
-import { ipa, book, standardBook, migratePlan } from "./catalog";
+import { ipa, book, standardBook, migratePlan, textbook } from "./catalog";
 import { speak, stop } from "./audio";
 import {
   Play,
@@ -56,6 +56,12 @@ export function Plan({ pickBank, plan, change, words, start, practice }) {
           <h2>选择范围</h2>
           <BankSwitch active={plan.book} pick={pickBank} />
         </div>
+        {plan.book === textbook && (
+          <p>
+            人教版 2019 ·
+            依据单元主题选编，非教材原词表。下方选择册别和单元，或切换至自行导入的教材。
+          </p>
+        )}
         {plan.book === standardBook && (
           <p>
             2025 修订课标附录 2 ·
@@ -267,7 +273,7 @@ export function Stage({ list, plan, exit, log }) {
           ) : (
             <>
               <h1>{w.word}</h1>
-              <p>
+              <p className="ipa">
                 {ipa(w, p.accent)
                   ? (w.phonetic ? "通用音标" : p.accent) +
                     " " +
@@ -279,10 +285,14 @@ export function Stage({ list, plan, exit, log }) {
                   {w.pos} {w.cn}
                 </h2>
               )}
-              <p>
-                <em>{w.phrase}</em>
-              </p>
-              {w.example}
+              <div className="context">
+                {w.phrase && (
+                  <div className="phrase">
+                    <em>{w.phrase}</em>
+                  </div>
+                )}
+                {w.example && <div className="example">{w.example}</div>}
+              </div>
             </>
           )}
           <p>{warning}</p>

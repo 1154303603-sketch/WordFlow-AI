@@ -1,8 +1,8 @@
-import { book, standardBook, matchRows } from "./catalog";
+import { book, standardBook, matchRows, textbook } from "./catalog";
 import { useState, useMemo } from "react";
 import { categories, columns, titles, groups, unique, validate } from "./model";
 import { read, save } from "./io";
-import { Field, BankSwitch, Modal } from "./ui";
+import { Field, BankSwitch, Modal, WordLabel } from "./ui";
 import { Volume2 } from "lucide-react";
 export function Library({
   words,
@@ -62,11 +62,13 @@ export function Library({
           {first && <button onClick={() => useUnit(first)}>本组早读 →</button>}
         </div>
         <p>
-          {selected === standardBook
-            ? "2025 修订版课标附录 2 · 原表标称 3,100 词，合并词头按一条计，整理为 3,099 条。"
-            : selected === book
-              ? "ECDICT 高考标签词 · 分为基础和进阶，非考频排名。"
-              : "可选课标或高考词库，按册别筛选。点击任意词旁的组号即可安排早读。"}
+          {selected === textbook
+            ? "人教版 2019 · 7 册 36 单元主题选词，非教材原词表。选择册别和单元后点本组早读。"
+            : selected === standardBook
+              ? "2025 修订版课标附录 2 · 原表标称 3,100 词，合并词头按一条计，整理为 3,099 条。"
+              : selected === book
+                ? "ECDICT 高考标签词 · 分为基础和进阶，非考频排名。"
+                : "可选课标或高考词库，按册别筛选。点击任意词旁的组号即可安排早读。"}
         </p>
         <Field
           label="搜索英文、释义、搭配或笔记"
@@ -80,7 +82,7 @@ export function Library({
           {[...groups, "category"].map((k) => (
             <Field
               key={k}
-              label={titles[columns.indexOf(k)]}
+              label={k === "book" ? "教材 / 词库" : titles[columns.indexOf(k)]}
               options={[
                 "全部",
                 ...unique(
@@ -187,7 +189,7 @@ export function Library({
         {!rows.length && <p>没有匹配的词条，请调整查询条件。</p>}
         {display.slice(current * 30, current * 30 + 30).map((w) => (
           <div className="word" key={w.id}>
-            <button onClick={() => detail(w)}>{w.word}</button>
+            <WordLabel w={w} detail={detail} />
             <button
               className="unit-link"
               title={w.book}
@@ -279,6 +281,7 @@ export function Detail({ w, words, sound, close, detail }) {
           </button>
         ))}
       </footer>
+      {w.phonetic && <p className="ipa">通用音标 {w.phonetic}</p>}
       <h2>{w.cn}</h2>
       <p>{w.example}</p>
       {["pos", "phrase", "derived"].map(
@@ -318,6 +321,7 @@ export function Detail({ w, words, sound, close, detail }) {
       <div className="grid">
         {columns.map((k, i) =>
           ![
+            "phonetic",
             "pos",
             "word",
             "cn",

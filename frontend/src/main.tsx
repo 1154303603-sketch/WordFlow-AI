@@ -6,6 +6,7 @@ import {
   book,
   standardBook,
   migratePlan,
+  textbook,
   banks,
 } from "./catalog";
 import { useEffect, useState, useMemo, useRef } from "react";
@@ -151,6 +152,7 @@ function App() {
     const row = words.find((w) => w.book === name);
     if (!row) return alert("此词库已清空");
     change(planFor(row, plan));
+    if (name === textbook) go(1);
   }
   const units = Array.from(
     new Set(
